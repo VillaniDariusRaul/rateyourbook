@@ -55,6 +55,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import com.example.rateyourbook.ui.components.AppTopBar
+import com.example.rateyourbook.data.matches
 
 @Composable
 fun HomeScreen(
@@ -63,6 +64,10 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     var query by remember { mutableStateOf("") }
+
+    val filtered = remember(query, books) {
+        books.filter { it.matches(query) }
+    }
 
     Box(
         modifier = modifier
@@ -73,14 +78,18 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize()
         ) {
         // Bara de sus: cu colțuri rotunjite jos
-            AppTopBar()
+            AppTopBar(
+                query = query,
+                onQueryChange = { query = it }
+            )
 
-        // Lista de cărți
-        LazyColumn(
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(books, key = { it.id }) { book ->
+        // Lista de carți
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+            items(filtered, key = { it.id }) { book ->
                 BookItem(
                     book = book,
                     onClick = { onBookClick(book.id) },
