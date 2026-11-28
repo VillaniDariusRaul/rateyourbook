@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import com.example.rateyourbook.ui.theme.OnSeafoamGreen
 import com.example.rateyourbook.ui.theme.SearchPink
 import com.example.rateyourbook.ui.theme.SeafoamGreen
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 
 @Composable
 fun AppTopBar(
@@ -30,7 +33,8 @@ fun AppTopBar(
     modifier: Modifier = Modifier,
     showBackButton: Boolean = false,
     onBack: () -> Unit = {},
-    showNotifications: Boolean = true
+    showNotifications: Boolean = true,
+    onSearch: () -> Unit = {}
 ) {
     Surface(
         modifier = modifier,
@@ -66,7 +70,9 @@ fun AppTopBar(
                     unfocusedContainerColor = SearchPink,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent
-                )
+                ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onSearch() })
             )
 
             if (showNotifications) {

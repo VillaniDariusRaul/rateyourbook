@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import com.example.rateyourbook.ui.components.AppTopBar
 import com.example.rateyourbook.data.matches
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun HomeScreen(
@@ -63,7 +64,12 @@ fun HomeScreen(
     onBookClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var submittedQuery by rememberSaveable { mutableStateOf("") }
+
+    val filtered = remember(submittedQuery, books) {
+        books.filter { it.matches(submittedQuery) }
+    }
 
     val filtered = remember(query, books) {
         books.filter { it.matches(query) }
@@ -80,7 +86,11 @@ fun HomeScreen(
         // Bara de sus: cu colțuri rotunjite jos
             AppTopBar(
                 query = query,
-                onQueryChange = { query = it }
+                onQueryChange = {
+                    query = it
+                    if (it.isBlank()) submittedQuery = ""
+                },
+                onSearch = { submittedQuery = query }
             )
 
         // Lista de carți
@@ -101,7 +111,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun BookItem(
+public fun BookItem(
     book: Book,
     onClick: () -> Unit,
     onAddToList: () -> Unit

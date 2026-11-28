@@ -2,6 +2,7 @@ package com.example.rateyourbook
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,17 +11,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.example.rateyourbook.data.Book
+import com.example.rateyourbook.data.local.RecentSearches
 import com.example.rateyourbook.ui.components.AppBottomBar
 import com.example.rateyourbook.ui.components.Tab
-import com.example.rateyourbook.ui.home.HomeScreen
-import com.example.rateyourbook.ui.theme.RateyourbookTheme
-import com.example.rateyourbook.ui.theme.BackgroundPink
 import com.example.rateyourbook.ui.details.BookDetailsScreen
-import androidx.activity.compose.BackHandler
-import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.rateyourbook.ui.home.HomeScreen
+import com.example.rateyourbook.ui.search.SearchScreen
+import com.example.rateyourbook.ui.theme.BackgroundPink
+import com.example.rateyourbook.ui.theme.RateyourbookTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,8 +53,27 @@ class MainActivity : ComponentActivity() {
                 var selectedTab by rememberSaveable { mutableStateOf(Tab.Home) }
                 var selectedBookId by rememberSaveable { mutableStateOf<Int?>(null) }
 
-                val selectedBook = books.find {
-                    it.id == selectedBookId
+                val selectedBook = books.find { it.id == selectedBookId }
+
+                val context = LocalContext.current
+                val store = remember { RecentSearches(context) }
+                var recents by remember { mutableStateOf(store.load()) }
+
+                fun updateRecents(newList: List<String>) {
+                    recents = newList
+                    store.save(newList)
+                }
+
+                fun addRecent(text: String) {
+                    val t = text.trim()
+                    if (t.isBlank()) return
+                    updateRecents(
+                        (listOf(t) + recents.filterNot { it.equals(t, ignoreCase = true) }).take(8)
+                    )
+                }
+
+                BackHandler(enabled = selectedBook != null) {
+                    selectedBookId = null
                 }
                 BackHandler(enabled = selectedBook != null) {
                     selectedBookId = null
@@ -71,22 +93,32 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { innerPadding ->
 
+                    val contentModifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = innerPadding.calculateBottomPadding())
+
                     if (selectedBook != null) {
                         BookDetailsScreen(
                             book = selectedBook,
                             onBack = { selectedBookId = null },
-                            onAddToList = { /* salvare în listă mai târziu */ },
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(bottom = innerPadding.calculateBottomPadding())
+                            onAddToList = { },
+                            modifier = contentModifier
+                        )
+                    } else if (selectedTab == Tab.Search) {
+                        SearchScreen(
+                            books = books,
+                            recentSearches = recents,
+                            onBookClick = { selectedBookId = it },
+                            onSearchSubmitted = { addRecent(it) },
+                            onRemoveRecent = { item -> updateRecents(recents - item) },
+                            onClearRecents = { updateRecents(emptyList()) },
+                            modifier = contentModifier
                         )
                     } else {
                         HomeScreen(
                             books = books,
                             onBookClick = { selectedBookId = it },
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(bottom = innerPadding.calculateBottomPadding())
+                            modifier = contentModifier
                         )
                     }
                 }
