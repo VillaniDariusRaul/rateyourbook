@@ -19,6 +19,8 @@ import com.example.rateyourbook.ui.home.HomeScreen
 import com.example.rateyourbook.ui.theme.RateyourbookTheme
 import com.example.rateyourbook.ui.theme.BackgroundPink
 import com.example.rateyourbook.ui.details.BookDetailsScreen
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.saveable.rememberSaveable
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,11 +47,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             RateyourbookTheme {
-                var selectedTab by remember { mutableStateOf(Tab.Home) }
-                var selectedBookId by remember { mutableStateOf<Int?>(null) }
+                var selectedTab by rememberSaveable { mutableStateOf(Tab.Home) }
+                var selectedBookId by rememberSaveable { mutableStateOf<Int?>(null) }
 
                 val selectedBook = books.find {
                     it.id == selectedBookId
+                }
+                BackHandler(enabled = selectedBook != null) {
+                    selectedBookId = null
                 }
 
                 Scaffold(
@@ -58,7 +63,10 @@ class MainActivity : ComponentActivity() {
                     bottomBar = {
                         AppBottomBar(
                             selected = selectedTab,
-                            onSelect = { selectedTab = it }
+                            onSelect = {
+                                selectedTab = it
+                                selectedBookId = null
+                            }
                         )
                     }
                 ) { innerPadding ->
