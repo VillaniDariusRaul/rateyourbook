@@ -71,6 +71,10 @@ fun HomeScreen(
         books.filter { it.matches(submittedQuery) }
     }
 
+    val filtered = remember(query, books) {
+        books.filter { it.matches(query) }
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()

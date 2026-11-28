@@ -75,6 +75,9 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = selectedBook != null) {
                     selectedBookId = null
                 }
+                BackHandler(enabled = selectedBook != null) {
+                    selectedBookId = null
+                }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
