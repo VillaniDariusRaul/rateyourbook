@@ -58,4 +58,6 @@ dependencies {
     implementation("androidx.palette:palette-ktx:1.0.0")
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.palette)
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
 }
