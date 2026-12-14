@@ -80,7 +80,7 @@ fun AuthScreen(onAuthenticated: () -> Unit) {
                 RegisterForm(
                     onRegister = { _, _, _ ->
                         // TODO backend: apel de înregistrare, apoi onAuthenticated()
-                        onAuthenticated()
+                        showRegister = false
                     },
                     onGoToLogin = { showRegister = false }
                 )
