@@ -24,6 +24,7 @@ import com.example.rateyourbook.ui.home.HomeScreen
 import com.example.rateyourbook.ui.search.SearchScreen
 import com.example.rateyourbook.ui.theme.BackgroundPink
 import com.example.rateyourbook.ui.theme.RateyourbookTheme
+import com.example.rateyourbook.ui.auth.AuthScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,9 +73,6 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                BackHandler(enabled = selectedBook != null) {
-                    selectedBookId = null
-                }
                 BackHandler(enabled = selectedBook != null) {
                     selectedBookId = null
                 }
