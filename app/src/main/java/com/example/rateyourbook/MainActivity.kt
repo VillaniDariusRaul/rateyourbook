@@ -26,6 +26,7 @@ import com.example.rateyourbook.ui.theme.BackgroundPink
 import com.example.rateyourbook.ui.theme.RateyourbookTheme
 import com.example.rateyourbook.ui.auth.AuthScreen
 import com.example.rateyourbook.data.AuthContainer
+import com.example.rateyourbook.ui.profile.ProfileScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,7 +64,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val store = remember { RecentSearches(context) }
                 var recents by remember { mutableStateOf(store.load()) }
-                var isAuthenticated by rememberSaveable { mutableStateOf(false) }
+                var isAuthenticated by rememberSaveable { mutableStateOf(true) }
 
                 fun updateRecents(newList: List<String>) {
                     recents = newList
@@ -123,6 +124,14 @@ class MainActivity : ComponentActivity() {
                                 onSearchSubmitted = { addRecent(it) },
                                 onRemoveRecent = { item -> updateRecents(recents - item) },
                                 onClearRecents = { updateRecents(emptyList()) },
+                                modifier = contentModifier
+                            )
+                        } else if (selectedTab == Tab.Profile) {
+                            ProfileScreen(
+                                onLogout = {
+                                    isAuthenticated = false
+                                    authRepository.logout()
+                                },
                                 modifier = contentModifier
                             )
                         } else {
