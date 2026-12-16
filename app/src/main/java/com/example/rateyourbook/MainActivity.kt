@@ -27,6 +27,7 @@ import com.example.rateyourbook.ui.theme.RateyourbookTheme
 import com.example.rateyourbook.ui.auth.AuthScreen
 import com.example.rateyourbook.data.AuthContainer
 import com.example.rateyourbook.ui.profile.ProfileScreen
+import com.example.rateyourbook.ui.lists.ListsScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -124,6 +125,10 @@ class MainActivity : ComponentActivity() {
                                 onSearchSubmitted = { addRecent(it) },
                                 onRemoveRecent = { item -> updateRecents(recents - item) },
                                 onClearRecents = { updateRecents(emptyList()) },
+                                modifier = contentModifier
+                            )
+                        } else if (selectedTab == Tab.Lists) {
+                            ListsScreen(
                                 modifier = contentModifier
                             )
                         } else if (selectedTab == Tab.Profile) {
