@@ -113,7 +113,6 @@ class MainActivity : ComponentActivity() {
                             .fillMaxSize()
                             .padding(bottom = innerPadding.calculateBottomPadding())
 
-
 if (selectedBook != null) {
     BookDetailsScreen(
         book = selectedBook,
@@ -129,6 +128,10 @@ if (selectedBook != null) {
         onSearchSubmitted = { addRecent(it) },
         onRemoveRecent = { item -> updateRecents(recents - item) },
         onClearRecents = { updateRecents(emptyList()) },
+        modifier = contentModifier
+    )
+} else if (selectedTab == Tab.Lists) {
+    ListsScreen(
         modifier = contentModifier
     )
 } else if (selectedTab == Tab.Profile) {
@@ -149,7 +152,6 @@ if (selectedBook != null) {
         modifier = contentModifier
     )
 }
-
                     }
                 }
             }
