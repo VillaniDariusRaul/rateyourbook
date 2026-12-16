@@ -8,7 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.example.rateyourbook.data.Book
 import com.example.rateyourbook.data.local.RecentSearches
+import com.example.rateyourbook.data.remote.BookApi
 import com.example.rateyourbook.ui.components.AppBottomBar
 import com.example.rateyourbook.ui.components.Tab
 import com.example.rateyourbook.ui.details.BookDetailsScreen
@@ -34,28 +37,28 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val books = listOf(
-            Book(
-                1, "1984", "George Orwell",
-                "A dystopian novel about totalitarian surveillance, propaganda and the loss of individual freedom.",
-                R.drawable.book_1984
-            ),
-            Book(
-                2, "Dune", "Frank Herbert",
-                "An epic science fiction story about politics, religion and survival on the desert planet Arrakis.",
-                R.drawable.book_dune
-            ),
-            Book(
-                3, "Demons", "Fyodor Dostoevsky",
-                "A novel about a group of radicals in a provincial Russian town and the destructive power of nihilistic ideas.",
-                R.drawable.book_demons
-            )
-        )
-
         setContent {
             RateyourbookTheme {
                 var selectedTab by rememberSaveable { mutableStateOf(Tab.Home) }
                 var selectedBookId by rememberSaveable { mutableStateOf<Int?>(null) }
+
+                // books loaded from the backend database
+                var books by remember { mutableStateOf<List<Book>>(emptyList()) }
+                var isLoading by remember { mutableStateOf(true) }
+                var loadError by remember { mutableStateOf<String?>(null) }
+                var reloadKey by remember { mutableIntStateOf(0) }
+
+                LaunchedEffect(reloadKey) {
+                    isLoading = true
+                    loadError = null
+                    try {
+                        books = BookApi.getAllBooks()
+                    } catch (e: Exception) {
+                        loadError = e.message ?: "Could not load books"
+                    } finally {
+                        isLoading = false
+                    }
+                }
 
                 val selectedBook = books.find { it.id == selectedBookId }
 
@@ -110,42 +113,32 @@ class MainActivity : ComponentActivity() {
                             .fillMaxSize()
                             .padding(bottom = innerPadding.calculateBottomPadding())
 
-                        if (selectedBook != null) {
-                            BookDetailsScreen(
-                                book = selectedBook,
-                                onBack = { selectedBookId = null },
-                                onAddToList = { },
-                                modifier = contentModifier
-                            )
-                        } else if (selectedTab == Tab.Search) {
-                            SearchScreen(
-                                books = books,
-                                recentSearches = recents,
-                                onBookClick = { selectedBookId = it },
-                                onSearchSubmitted = { addRecent(it) },
-                                onRemoveRecent = { item -> updateRecents(recents - item) },
-                                onClearRecents = { updateRecents(emptyList()) },
-                                modifier = contentModifier
-                            )
-                        } else if (selectedTab == Tab.Lists) {
-                            ListsScreen(
-                                modifier = contentModifier
-                            )
-                        } else if (selectedTab == Tab.Profile) {
-                            ProfileScreen(
-                                onLogout = {
-                                    isAuthenticated = false
-                                    authRepository.logout()
-                                },
-                                modifier = contentModifier
-                            )
-                        } else {
-                            HomeScreen(
-                                books = books,
-                                onBookClick = { selectedBookId = it },
-                                modifier = contentModifier
-                            )
-                        }
+                    if (selectedBook != null) {
+                        BookDetailsScreen(
+                            book = selectedBook,
+                            onBack = { selectedBookId = null },
+                            onAddToList = { },
+                            modifier = contentModifier
+                        )
+                    } else if (selectedTab == Tab.Search) {
+                        SearchScreen(
+                            books = books,
+                            recentSearches = recents,
+                            onBookClick = { selectedBookId = it },
+                            onSearchSubmitted = { addRecent(it) },
+                            onRemoveRecent = { item -> updateRecents(recents - item) },
+                            onClearRecents = { updateRecents(emptyList()) },
+                            modifier = contentModifier
+                        )
+                    } else {
+                        HomeScreen(
+                            books = books,
+                            isLoading = isLoading,
+                            error = loadError,
+                            onRetry = { reloadKey++ },
+                            onBookClick = { selectedBookId = it },
+                            modifier = contentModifier
+                        )
                     }
                 }
             }
