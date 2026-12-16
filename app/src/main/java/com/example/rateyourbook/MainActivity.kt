@@ -24,6 +24,8 @@ import com.example.rateyourbook.ui.home.HomeScreen
 import com.example.rateyourbook.ui.search.SearchScreen
 import com.example.rateyourbook.ui.theme.BackgroundPink
 import com.example.rateyourbook.ui.theme.RateyourbookTheme
+import com.example.rateyourbook.ui.auth.AuthScreen
+import com.example.rateyourbook.data.AuthContainer
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,8 +58,12 @@ class MainActivity : ComponentActivity() {
                 val selectedBook = books.find { it.id == selectedBookId }
 
                 val context = LocalContext.current
+                val authRepository = remember {
+                    AuthContainer.provideAuthRepository(context)
+                }
                 val store = remember { RecentSearches(context) }
                 var recents by remember { mutableStateOf(store.load()) }
+                var isAuthenticated by rememberSaveable { mutableStateOf(false) }
 
                 fun updateRecents(newList: List<String>) {
                     recents = newList
@@ -75,51 +81,57 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = selectedBook != null) {
                     selectedBookId = null
                 }
-                BackHandler(enabled = selectedBook != null) {
-                    selectedBookId = null
-                }
 
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = BackgroundPink,
-                    bottomBar = {
-                        AppBottomBar(
-                            selected = selectedTab,
-                            onSelect = {
-                                selectedTab = it
-                                selectedBookId = null
-                            }
-                        )
-                    }
-                ) { innerPadding ->
+                if (!isAuthenticated) {
+                    AuthScreen(
+                        authRepository = authRepository,
+                        onAuthenticated = {
+                            isAuthenticated = true
+                        }
+                    )
+                } else {
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        containerColor = BackgroundPink,
+                        bottomBar = {
+                            AppBottomBar(
+                                selected = selectedTab,
+                                onSelect = {
+                                    selectedTab = it
+                                    selectedBookId = null
+                                }
+                            )
+                        }
+                    ) { innerPadding ->
 
-                    val contentModifier = Modifier
-                        .fillMaxSize()
-                        .padding(bottom = innerPadding.calculateBottomPadding())
+                        val contentModifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = innerPadding.calculateBottomPadding())
 
-                    if (selectedBook != null) {
-                        BookDetailsScreen(
-                            book = selectedBook,
-                            onBack = { selectedBookId = null },
-                            onAddToList = { },
-                            modifier = contentModifier
-                        )
-                    } else if (selectedTab == Tab.Search) {
-                        SearchScreen(
-                            books = books,
-                            recentSearches = recents,
-                            onBookClick = { selectedBookId = it },
-                            onSearchSubmitted = { addRecent(it) },
-                            onRemoveRecent = { item -> updateRecents(recents - item) },
-                            onClearRecents = { updateRecents(emptyList()) },
-                            modifier = contentModifier
-                        )
-                    } else {
-                        HomeScreen(
-                            books = books,
-                            onBookClick = { selectedBookId = it },
-                            modifier = contentModifier
-                        )
+                        if (selectedBook != null) {
+                            BookDetailsScreen(
+                                book = selectedBook,
+                                onBack = { selectedBookId = null },
+                                onAddToList = { },
+                                modifier = contentModifier
+                            )
+                        } else if (selectedTab == Tab.Search) {
+                            SearchScreen(
+                                books = books,
+                                recentSearches = recents,
+                                onBookClick = { selectedBookId = it },
+                                onSearchSubmitted = { addRecent(it) },
+                                onRemoveRecent = { item -> updateRecents(recents - item) },
+                                onClearRecents = { updateRecents(emptyList()) },
+                                modifier = contentModifier
+                            )
+                        } else {
+                            HomeScreen(
+                                books = books,
+                                onBookClick = { selectedBookId = it },
+                                modifier = contentModifier
+                            )
+                        }
                     }
                 }
             }
