@@ -46,6 +46,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(req ->
                         req.requestMatchers(WHITE_LIST_URL)
                                 .permitAll() //lets anyone access the whitelisted URLS
+                                //anyone can browse books, no login needed
+                                .requestMatchers(GET, "/api/v1/books", "/api/v1/books/**").permitAll()
                                 //checks that the user has the right pemission lvl
                                 .requestMatchers("/api/v1/management/**").hasAnyRole(ADMIN.name(), MANAGER.name())
                                 .requestMatchers(GET, "/api/v1/management/**").hasAnyAuthority(ADMIN_READ.name(), MANAGER_READ.name())

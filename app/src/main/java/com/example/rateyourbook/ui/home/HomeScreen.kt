@@ -20,6 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import coil.compose.AsyncImage
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -62,6 +64,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 fun HomeScreen(
     books: List<Book>,
     onBookClick: (Int) -> Unit,
+    isLoading: Boolean = false,
+    error: String? = null,
+    onRetry: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -90,7 +95,21 @@ fun HomeScreen(
             )
 
         // Lista de carți
-            LazyColumn(
+            if (isLoading) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (error != null) {
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text("Couldn't load books: $error", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(12.dp))
+                    Button(onClick = onRetry) { Text("Retry") }
+                }
+            } else LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -125,8 +144,8 @@ public fun BookItem(
                 .fillMaxHeight()
                 .padding(10.dp)
         ) {
-            Image(
-                painter = painterResource(id = book.imageRes),
+            AsyncImage(
+                model = book.imageUrl,
                 contentDescription = book.title,
                 modifier = Modifier
                     .width(80.dp)
