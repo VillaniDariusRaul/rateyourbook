@@ -50,11 +50,12 @@ import com.example.rateyourbook.ui.theme.SeafoamGreenDark
 
 @Composable
 fun ProfileScreen(
-    email: String = "user@example.com",
-    username: String = "Book Lover",
+    username: String,
+    description: String,
+    onEdit: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
-) {
+){
     var selectedSection by rememberSaveable {
         mutableStateOf("Library")
     }
@@ -95,7 +96,7 @@ fun ProfileScreen(
                     contentDescription = "Edit profile",
                     tint = OnSeafoamGreen,
                     modifier = Modifier
-                        .clickable { }
+                        .clickable { onEdit() }
                         .padding(12.dp)
                         .size(20.dp)
                 )
@@ -127,12 +128,6 @@ fun ProfileScreen(
             color = OnSeafoamGreen
         )
 
-        Text(
-            text = email,
-            fontSize = 14.sp,
-            color = OnSeafoamGreen.copy(alpha = 0.7f)
-        )
-
         Spacer(modifier = Modifier.height(24.dp))
 
         // Profile statistics
@@ -158,8 +153,7 @@ fun ProfileScreen(
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "I love books and discovering new stories. " +
-                    "Here to keep track of my reading journey!",
+            text = description,
             fontSize = 14.sp,
             color = OnSeafoamGreen.copy(alpha = 0.8f),
             textAlign = TextAlign.Center,

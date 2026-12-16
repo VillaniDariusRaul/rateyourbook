@@ -64,6 +64,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 fun HomeScreen(
     books: List<Book>,
     onBookClick: (Int) -> Unit,
+    onSearchSubmitted: (String) -> Unit,
     isLoading: Boolean = false,
     error: String? = null,
     onRetry: () -> Unit = {},
@@ -91,7 +92,12 @@ fun HomeScreen(
                     query = it
                     if (it.isBlank()) submittedQuery = ""
                 },
-                onSearch = { submittedQuery = query }
+                onSearch = {
+                    if (query.isNotBlank()) {
+                        submittedQuery = query
+                        onSearchSubmitted(query)
+                    }
+                }
             )
 
         // Lista de carți
