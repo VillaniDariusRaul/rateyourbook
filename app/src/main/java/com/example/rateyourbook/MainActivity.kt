@@ -113,32 +113,43 @@ class MainActivity : ComponentActivity() {
                             .fillMaxSize()
                             .padding(bottom = innerPadding.calculateBottomPadding())
 
-                    if (selectedBook != null) {
-                        BookDetailsScreen(
-                            book = selectedBook,
-                            onBack = { selectedBookId = null },
-                            onAddToList = { },
-                            modifier = contentModifier
-                        )
-                    } else if (selectedTab == Tab.Search) {
-                        SearchScreen(
-                            books = books,
-                            recentSearches = recents,
-                            onBookClick = { selectedBookId = it },
-                            onSearchSubmitted = { addRecent(it) },
-                            onRemoveRecent = { item -> updateRecents(recents - item) },
-                            onClearRecents = { updateRecents(emptyList()) },
-                            modifier = contentModifier
-                        )
-                    } else {
-                        HomeScreen(
-                            books = books,
-                            isLoading = isLoading,
-                            error = loadError,
-                            onRetry = { reloadKey++ },
-                            onBookClick = { selectedBookId = it },
-                            modifier = contentModifier
-                        )
+
+if (selectedBook != null) {
+    BookDetailsScreen(
+        book = selectedBook,
+        onBack = { selectedBookId = null },
+        onAddToList = { },
+        modifier = contentModifier
+    )
+} else if (selectedTab == Tab.Search) {
+    SearchScreen(
+        books = books,
+        recentSearches = recents,
+        onBookClick = { selectedBookId = it },
+        onSearchSubmitted = { addRecent(it) },
+        onRemoveRecent = { item -> updateRecents(recents - item) },
+        onClearRecents = { updateRecents(emptyList()) },
+        modifier = contentModifier
+    )
+} else if (selectedTab == Tab.Profile) {
+    ProfileScreen(
+        onLogout = {
+            isAuthenticated = false
+            authRepository.logout()
+        },
+        modifier = contentModifier
+    )
+} else {
+    HomeScreen(
+        books = books,
+        isLoading = isLoading,
+        error = loadError,
+        onRetry = { reloadKey++ },
+        onBookClick = { selectedBookId = it },
+        modifier = contentModifier
+    )
+}
+
                     }
                 }
             }
