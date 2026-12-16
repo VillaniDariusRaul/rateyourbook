@@ -1,6 +1,5 @@
 package com.example.rateyourbook.ui.details
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -16,7 +15,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.core.graphics.drawable.toBitmap
+import coil.compose.AsyncImage
+import coil.imageLoader
+import coil.request.ImageRequest
+import coil.request.SuccessResult
 import androidx.compose.ui.unit.dp
 import androidx.palette.graphics.Palette
 import com.example.rateyourbook.data.Book
@@ -37,14 +40,17 @@ fun BookDetailsScreen(
 
     val backgroundColor by produceState(
         initialValue = Color(0xFFFFF0F5),
-        key1 = book.imageRes
+        key1 = book.imageUrl
     ) {
-        val rgb = withContext(Dispatchers.IO) {
-            val bitmap = BitmapFactory.decodeResource(
-                context.resources,
-                book.imageRes
-            )
+        // download the cover as a software bitmap so Palette can read its pixels
+        val request = ImageRequest.Builder(context)
+            .data(book.imageUrl)
+            .allowHardware(false)
+            .build()
+        val bitmap = (context.imageLoader.execute(request) as? SuccessResult)
+            ?.drawable?.toBitmap() ?: return@produceState
 
+        val rgb = withContext(Dispatchers.Default) {
             Palette.from(bitmap)
                 .generate()
                 .getDominantColor(android.graphics.Color.WHITE)
@@ -85,8 +91,8 @@ fun BookDetailsScreen(
                     .background(backgroundColor),
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = book.imageRes),
+                AsyncImage(
+                    model = book.imageUrl,
                     contentDescription = book.title,
                     modifier = Modifier
                         .width(160.dp)
