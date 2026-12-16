@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val store = remember { RecentSearches(context) }
                 var recents by remember { mutableStateOf(store.load()) }
-                var isAuthenticated by rememberSaveable { mutableStateOf(true) }
+                var isAuthenticated by rememberSaveable { mutableStateOf(false) }
 
                 fun updateRecents(newList: List<String>) {
                     recents = newList
