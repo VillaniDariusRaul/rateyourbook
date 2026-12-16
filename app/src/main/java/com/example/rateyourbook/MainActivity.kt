@@ -31,6 +31,8 @@ import com.example.rateyourbook.ui.auth.AuthScreen
 import com.example.rateyourbook.data.AuthContainer
 import com.example.rateyourbook.ui.profile.ProfileScreen
 import com.example.rateyourbook.ui.lists.ListsScreen
+import com.example.rateyourbook.data.local.TokenManager
+import com.example.rateyourbook.ui.profile.EditProfileScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,11 +65,31 @@ class MainActivity : ComponentActivity() {
                 val selectedBook = books.find { it.id == selectedBookId }
 
                 val context = LocalContext.current
+
                 val authRepository = remember {
                     AuthContainer.provideAuthRepository(context)
                 }
-                val store = remember { RecentSearches(context) }
-                var recents by remember { mutableStateOf(store.load()) }
+
+                val tokenManager = remember {
+                    TokenManager(context)
+                }
+
+                var currentUsername by remember {
+                    mutableStateOf(tokenManager.getUsername().orEmpty())
+                }
+                var currentDescription by rememberSaveable {
+                    mutableStateOf("I love books and discovering new stories. Here to keep track of my reading journey!")
+                }
+
+                var isEditingProfile by rememberSaveable {
+                    mutableStateOf(false)
+                }
+                val store = remember(currentUsername) {
+                    RecentSearches(context, currentUsername)
+                }
+                var recents by remember(currentUsername) {
+                    mutableStateOf(store.load())
+                }
                 var isAuthenticated by rememberSaveable { mutableStateOf(false) }
 
                 fun updateRecents(newList: List<String>) {
@@ -91,6 +113,7 @@ class MainActivity : ComponentActivity() {
                     AuthScreen(
                         authRepository = authRepository,
                         onAuthenticated = {
+                            currentUsername = tokenManager.getUsername().orEmpty()
                             isAuthenticated = true
                         }
                     )
@@ -113,45 +136,69 @@ class MainActivity : ComponentActivity() {
                             .fillMaxSize()
                             .padding(bottom = innerPadding.calculateBottomPadding())
 
-if (selectedBook != null) {
-    BookDetailsScreen(
-        book = selectedBook,
-        onBack = { selectedBookId = null },
-        onAddToList = { },
-        modifier = contentModifier
-    )
-} else if (selectedTab == Tab.Search) {
-    SearchScreen(
-        books = books,
-        recentSearches = recents,
-        onBookClick = { selectedBookId = it },
-        onSearchSubmitted = { addRecent(it) },
-        onRemoveRecent = { item -> updateRecents(recents - item) },
-        onClearRecents = { updateRecents(emptyList()) },
-        modifier = contentModifier
-    )
-} else if (selectedTab == Tab.Lists) {
-    ListsScreen(
-        modifier = contentModifier
-    )
-} else if (selectedTab == Tab.Profile) {
-    ProfileScreen(
-        onLogout = {
-            isAuthenticated = false
-            authRepository.logout()
-        },
-        modifier = contentModifier
-    )
-} else {
-    HomeScreen(
-        books = books,
-        isLoading = isLoading,
-        error = loadError,
-        onRetry = { reloadKey++ },
-        onBookClick = { selectedBookId = it },
-        modifier = contentModifier
-    )
-}
+                        if (selectedBook != null) {
+                            BookDetailsScreen(
+                                book = selectedBook,
+                                onBack = { selectedBookId = null },
+                                onAddToList = { },
+                                modifier = contentModifier
+                            )
+                        } else if (selectedTab == Tab.Profile && isEditingProfile) {
+                            EditProfileScreen(
+                                username = currentUsername,
+                                description = currentDescription,
+                                onBack = {
+                                    isEditingProfile = false
+                                },
+                                onSave = { newUsername, newDescription ->
+                                    currentUsername = newUsername
+                                    currentDescription = newDescription
+                                    tokenManager.saveUsername(newUsername)
+                                    isEditingProfile = false
+                                },
+                                modifier = contentModifier
+                            )
+                        } else if (selectedTab == Tab.Search) {
+                            SearchScreen(
+                                books = books,
+                                recentSearches = recents,
+                                onBookClick = { selectedBookId = it },
+                                onSearchSubmitted = { addRecent(it) },
+                                onRemoveRecent = { item -> updateRecents(recents - item) },
+                                onClearRecents = { updateRecents(emptyList()) },
+                                modifier = contentModifier
+                            )
+                        } else if (selectedTab == Tab.Lists) {
+                            ListsScreen(
+                                modifier = contentModifier
+                            )
+                        } else if (selectedTab == Tab.Profile) {
+                            ProfileScreen(
+                                username = currentUsername,
+                                description = currentDescription,
+                                onEdit = {
+                                    isEditingProfile = true
+                                },
+                                onLogout = {
+                                    isAuthenticated = false
+                                    currentUsername = ""
+                                    currentDescription = "I love books and discovering new stories. Here to keep track of my reading journey!"
+                                    isEditingProfile = false
+                                    authRepository.logout()
+                                },
+                                modifier = contentModifier
+                            )
+                        } else {
+                            HomeScreen(
+                                books = books,
+                                isLoading = isLoading,
+                                error = loadError,
+                                onRetry = { reloadKey++ },
+                                onBookClick = { selectedBookId = it },
+                                onSearchSubmitted = { addRecent(it) },
+                                modifier = contentModifier
+                            )
+                        }
                     }
                 }
             }
