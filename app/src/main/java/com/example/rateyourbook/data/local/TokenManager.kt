@@ -29,10 +29,21 @@ class TokenManager(context: Context) {
         return preferences.getString("refresh_token", null)
     }
 
+    fun saveUsername(username: String) {
+        preferences.edit()
+            .putString("username", username)
+            .apply()
+    }
+
+    fun getUsername(): String? {
+        return preferences.getString("username", null)
+    }
+
     fun clearToken() {
         preferences.edit()
             .remove("jwt_token")
             .remove("refresh_token")
+            .remove("username")
             .apply()
     }
 }
