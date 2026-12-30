@@ -1,9 +1,11 @@
 package com.villanidarius.rateyourbook.security;
 
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.apache.bcel.generic.RET;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -11,6 +13,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 
@@ -44,7 +47,9 @@ public class SecurityConfig {
         httpsecurity
                 .csrf(AbstractHttpConfigurer::disable) // not needed because I'm using auth headers
                 .authorizeHttpRequests(req ->
-                        req.requestMatchers(WHITE_LIST_URL)
+                        //lets the internal /error forward through, otherwise every error becomes a 401/403
+                        req.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                                .requestMatchers(WHITE_LIST_URL)
                                 .permitAll() //lets anyone access the whitelisted URLS
                                 //anyone can browse books, no login needed
                                 .requestMatchers(GET, "/api/v1/books", "/api/v1/books/**").permitAll()
@@ -57,6 +62,9 @@ public class SecurityConfig {
                                 .anyRequest()
                                 .authenticated()
                 )
+                //401 when nobody is logged in, 403 is only for a missing permission
+                .exceptionHandling(e -> e.authenticationEntryPoint(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 //ensures each request goes through jwt
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
                 .authenticationProvider(authenticationProvider)
